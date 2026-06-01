@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>북힙 프로젝트</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f0e8;
+  --ink:#1a1a2e;
+  --pop:#ff3b5c;
+  --pop2:#ffb347;
+  --pop3:#3de8c0;
+  --pop4:#a78bfa;
+  --surface:#fff;
+  --muted:#888;
+  --border:#1a1a2e;
+}
+html,body{
+  width:100%;min-height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Nanum Gothic',sans-serif;
+  overflow-x:hidden;overflow-y:auto;
+  user-select:none;
+}
+
+/* ── 전체 화면 ── */
+.screen{
+  display:none;min-height:100dvh;
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:0.8rem 0;position:relative;
+}
+.screen.active{display:flex}
+
+/* ── 배경 도트 패턴 ── */
+.screen::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle,rgba(26,26,46,0.08) 1px,transparent 1px);
+  background-size:20px 20px;
+}
+.screen > *{position:relative;z-index:1;}
+
+/* ═══════════════════════ HOME ═══════════════════════ */
+#home{gap:1rem;}
+
+.home-deco{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,10vw,5rem);
+  letter-spacing:0.15em;
+  color:var(--ink);
+  line-height:0.9;
+  text-align:center;
+  position:relative;
+}
+.home-deco .line2{
+  color:var(--pop);
+  -webkit-text-stroke:2px var(--ink);
+  font-size:clamp(3.5rem,12vw,6rem);
+  display:block;
+}
+.home-deco .tag{
+  font-family:'Nanum Gothic',sans-serif;
+  font-size:0.7rem;font-weight:800;
+  background:var(--ink);color:var(--bg);
+  padding:0.15rem 0.6rem;
+  display:inline-block;
+  letter-spacing:0.15em;margin-top:0.3rem;
+}
+
+.pts-pill{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  background:var(--ink);color:var(--bg);
+  border-radius:0;
+  padding:0.4rem 1.2rem;
+  font-weight:800;font-size:0.85rem;
+  letter-spacing:0.08em;
+  border:2px solid var(--ink);
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+}
+.pts-pill .pts-num{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;color:var(--pop2);
+  letter-spacing:0.05em;
+}
+
+.cards-row{
+  display:flex;gap:0.8rem;width:100%;max-width:680px;padding:0 1rem;
+  flex-wrap:wrap;justify-content:center;
+}
+@media(max-aspect-ratio:1/1){
+  .cards-row{flex-direction:column;align-items:center;}
+  .hcard{width:100%;max-width:360px;}
+}
+
+.hcard{
+  flex:1;min-width:150px;
+  background:var(--surface);
+  border:2.5px solid var(--ink);
+  border-radius:0;
+  padding:1.2rem 1rem;
+  display:flex;flex-direction:column;align-items:flex-start;gap:0.5rem;
+  cursor:pointer;
+  transition:transform 0.12s;
+  position:relative;overflow:hidden;
+}
+.hcard::after{
+  content:'';position:absolute;right:-8px;bottom:-8px;
+  width:100%;height:100%;
+  border:2.5px solid var(--ink);
+  background:transparent;
+  z-index:-1;
+  transition:right 0.12s,bottom 0.12s;
+}
+.hcard:active{transform:translate(4px,4px);}
+.hcard:active::after{right:-4px;bottom:-4px;}
+.hcard:hover{transform:translate(-2px,-2px);}
+
+.hcard-icon{font-size:2.2rem;line-height:1;}
+.hcard-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.5rem;letter-spacing:0.1em;
+  color:var(--ink);
+}
+.hcard-desc{font-size:0.7rem;color:var(--muted);line-height:1.5;font-weight:700;}
+.hcard-cta{
+  font-size:0.62rem;font-weight:800;letter-spacing:0.12em;
+  padding:0.2rem 0.6rem;
+  border:1.5px solid var(--ink);
+  margin-top:0.2rem;
+}
+.hcard.rps .hcard-cta{background:var(--pop3);color:var(--ink);}
+.hcard.rou .hcard-cta{background:var(--pop2);color:var(--ink);}
+
+/* ═══════════════════════ GAME TOP BAR ═══════════════════════ */
+.gtop{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;max-width:760px;padding:0.5rem 1rem;flex-shrink:0;
+}
+.back-btn{
+  font-family:'Nanum Gothic',sans-serif;font-weight:800;
+  font-size:0.8rem;letter-spacing:0.05em;
+  background:var(--ink);color:var(--bg);
+  border:none;padding:0.4rem 0.9rem;
+  cursor:pointer;
+  clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%);
+}
+.gtitle{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;letter-spacing:0.12em;color:var(--pop);
+}
+.gscore{
+  font-size:0.75rem;font-weight:800;color:var(--muted);letter-spacing:0.06em;
+}
+.gscore b{color:var(--ink);font-size:1rem;}
+
+/* ═══════════════════════ RPS ═══════════════════════ */
+#rps{justify-content:flex-start;gap:0;}
+
+.rps-arena{
+  flex:1;width:100%;max-width:760px;
+  padding:0 1rem 1rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.7rem;
+}
+
+.vs-strip{
+  display:flex;align-items:stretch;width:100%;gap:0;
+  border:2.5px solid var(--ink);
+}
+.pbox{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:0.2rem;
+  padding:0.8rem 0.5rem;background:var(--surface);
+}
+.pbox.me{border-right:2.5px solid var(--ink);}
+.pbox .plabel{
+  font-size:0.62rem;font-weight:800;letter-spacing:0.12em;
+  color:var(--muted);
+}
+.pbox .hand{font-size:clamp(2rem,7vw,3rem);line-height:1;}
+.pbox .hand.shake{animation:rpsshake 0.45s ease;}
+.pbox .rname{font-size:0.72rem;font-weight:800;min-height:1.1rem;color:var(--ink);}
+.vs-mid{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 0.8rem;
+  font-family:'Bebas Neue',sans-serif;font-size:1.6rem;
+  background:var(--ink);color:var(--bg);
+  flex-shrink:0;
+}
+@keyframes rpsshake{
+  0%,100%{transform:translateY(0)}15%{transform:translateY(-10px)}
+  40%{transform:translateY(5px)}65%{transform:translateY(-6px)}85%{transform:translateY(3px)}
+}
+
+.rps-banner{
+  height:2rem;display:flex;align-items:center;justify-content:center;
+}
+.rps-banner .bmsg{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;letter-spacing:0.15em;
+  opacity:0;transition:opacity 0.25s;
+}
+.rps-banner .bmsg.on{opacity:1;}
+
+.choices{display:flex;gap:0.6rem;}
+.cbtn{
+  background:var(--surface);
+  border:2.5px solid var(--ink);
+  width:clamp(4rem,13vw,5.2rem);
+  height:clamp(4rem,13vw,5.2rem);
+  font-size:clamp(1.6rem,5vw,2.1rem);
+  cursor:pointer;
+  transition:transform 0.12s,background 0.12s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.1rem;
+  position:relative;
+}
+.cbtn::after{
+  content:'';position:absolute;right:-5px;bottom:-5px;
+  width:100%;height:100%;border:2px solid var(--ink);z-index:-1;
+  transition:right 0.12s,bottom 0.12s;
+}
+.cbtn .clbl{font-size:0.58rem;font-weight:800;color:var(--muted);}
+.cbtn:active{transform:translate(3px,3px);}
+.cbtn:active::after{right:-2px;bottom:-2px;}
+.cbtn:hover{background:var(--pop3);}
+.cbtn.sel{background:var(--pop3);border-color:var(--ink);}
+
+.rps-stat{display:flex;gap:1rem;font-size:0.75rem;font-weight:800;color:var(--muted);}
+.rps-stat .sv{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;display:block;}
+.rps-stat .sv.w{color:var(--pop3);}
+.rps-stat .sv.d{color:var(--pop2);}
+.rps-stat .sv.l{color:var(--pop);}
+.rps-stat .si{display:flex;flex-direction:column;align-items:center;}
+
+/* 포인트 표시줄 */
+.pts-bar{
+  display:flex;align-items:center;gap:0.6rem;
+  padding:0.5rem 1rem;
+  background:var(--ink);color:var(--bg);
+  width:100%;
+  font-size:0.72rem;font-weight:800;letter-spacing:0.08em;
+}
+.pts-bar .pval{
+  font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--pop2);
+}
+.pts-bar .hint{margin-left:auto;color:rgba(255,255,255,0.5);font-size:0.65rem;}
+
+/* ═══════════════════════ ROULETTE ═══════════════════════ */
+#roulette{justify-content:flex-start;gap:0;}
+
+.rou-arena{
+  flex:1;width:100%;max-width:760px;
+  padding:0 1rem 1rem;
+  display:flex;align-items:center;justify-content:center;gap:1.2rem;
+}
+@media(max-aspect-ratio:1/1){
+  .rou-arena{flex-direction:column;gap:0.6rem;}
+  .rou-right{flex-direction:row;flex-wrap:wrap;justify-content:center;min-width:unset;width:100%;max-width:400px;}
+  .pdisplay{flex:1;min-width:130px;}
+  .spin-btn{flex:1;min-width:110px;}
+  .rou-note{width:100%;}
+}
+
+.wheel-wrap{position:relative;flex-shrink:0;}
+.wptr{
+  position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  width:0;height:0;
+  border-left:11px solid transparent;
+  border-right:11px solid transparent;
+  border-top:22px solid var(--pop);
+  z-index:10;
+  filter:drop-shadow(0 2px 0 var(--ink));
+}
+canvas#wheelCanvas{display:block;border:3px solid var(--ink);}
+
+.rou-right{
+  display:flex;flex-direction:column;gap:0.7rem;min-width:155px;
+}
+
+.pdisplay{
+  background:var(--surface);
+  border:2.5px solid var(--ink);
+  padding:0.7rem 0.9rem;
+}
+.pdisplay .pdlbl{font-size:0.62rem;font-weight:800;letter-spacing:0.1em;color:var(--muted);}
+.pdisplay .pdval{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.2rem;letter-spacing:0.08em;
+  min-height:1.5rem;color:var(--pop);
+}
+
+.spin-btn{
+  width:100%;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.2rem;letter-spacing:0.15em;
+  background:var(--pop);color:var(--surface);
+  border:2.5px solid var(--ink);
+  padding:0.6rem 0;cursor:pointer;
+  position:relative;
+  transition:transform 0.1s;
+}
+.spin-btn::after{
+  content:'';position:absolute;right:-5px;bottom:-5px;
+  width:100%;height:100%;border:2px solid var(--ink);z-index:-1;
+  transition:right 0.1s,bottom 0.1s;
+}
+.spin-btn:active{transform:translate(3px,3px);}
+.spin-btn:active::after{right:-2px;bottom:-2px;}
+.spin-btn:hover{background:#e02348;}
+.spin-btn:disabled{
+  background:var(--muted);cursor:not-allowed;
+  transform:none;
+}
+.spin-btn:disabled::after{right:-5px;bottom:-5px;}
+
+.rou-note{
+  background:var(--ink);color:var(--bg);
+  padding:0.55rem 0.8rem;
+  font-size:0.66rem;font-weight:700;line-height:1.6;
+}
+.rou-note .nt{color:var(--pop2);}
+
+.cost-tag{
+  display:inline-block;
+  background:var(--pop2);color:var(--ink);
+  font-size:0.6rem;font-weight:800;
+  padding:0.1rem 0.4rem;letter-spacing:0.08em;
+  margin-bottom:0.2rem;
+}
+
+/* ═══════════════════════ PRIZE POPUP ═══════════════════════ */
+.popoplay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(26,26,46,0.75);
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.popoplay.on{display:flex;}
+.popcrd{
+  background:var(--surface);
+  border:3px solid var(--ink);
+  padding:2rem 2.5rem;
+  text-align:center;max-width:320px;width:90%;
+  position:relative;
+  animation:popBounce 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.popcrd::after{
+  content:'';position:absolute;right:-8px;bottom:-8px;
+  width:100%;height:100%;border:3px solid var(--ink);z-index:-1;
+}
+@keyframes popBounce{from{transform:scale(0.4)translateY(30px);opacity:0}to{transform:scale(1)translateY(0);opacity:1}}
+.pop-ico{font-size:3rem;line-height:1;margin-bottom:0.4rem;}
+.pop-flag{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:0.75rem;letter-spacing:0.2em;
+  color:var(--muted);margin-bottom:0.2rem;
+}
+.pop-prize{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:0.05em;
+  color:var(--pop);margin-bottom:0.2rem;
+  -webkit-text-stroke:1px var(--ink);
+}
+.pop-sub{font-size:0.75rem;color:var(--muted);font-weight:700;}
+.pop-ok{
+  margin-top:1rem;
+  font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:0.15em;
+  background:var(--ink);color:var(--bg);
+  border:none;padding:0.6rem 2rem;cursor:pointer;
+  width:100%;
+}
+
+/* ── confetti ── */
+.cfp{
+  position:fixed;pointer-events:none;z-index:300;
+  animation:cffall linear forwards;
+}
+@keyframes cffall{
+  0%{opacity:1;transform:translateY(-20px)rotate(0deg);}
+  100%{opacity:0;transform:translateY(100vh)rotate(720deg);}
+}
+
+/* ── toast ── */
+.toast{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);
+  font-size:0.8rem;font-weight:800;letter-spacing:0.06em;
+  padding:0.5rem 1.2rem;
+  opacity:0;transition:opacity 0.25s,transform 0.25s;
+  pointer-events:none;z-index:500;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <div class="home-deco">
+    BOOK
+    <span class="line2">HIP</span>
+    <span class="tag">📚 미니게임 이벤트</span>
+  </div>
+  <div class="pts-pill">
+    내 포인트&nbsp;
+    <span class="pts-num" id="total-pts">0</span>
+    &nbsp;P
+  </div>
+  <div class="cards-row">
+    <div class="hcard rps" onclick="showScreen('rps')">
+      <div class="hcard-icon">✌️</div>
+      <div class="hcard-name">가위바위보</div>
+      <div class="hcard-desc">이기면 +10P · 비기면 +3P<br>패배해도 포인트 유지!</div>
+      <div class="hcard-cta">▶ 포인트 모으기</div>
+    </div>
+    <div class="hcard rou" onclick="tryGoRoulette()">
+      <div class="hcard-icon">🎰</div>
+      <div class="hcard-name">포인트 룰렛</div>
+      <div class="hcard-desc">30P 소모 → 음료수 도전!<br>고득점 칸 노려봐요</div>
+      <div class="hcard-cta">▶ 룰렛 돌리기</div>
+    </div>
+  </div>
+</div>
+
+<!-- RPS -->
+<div class="screen" id="rps">
+  <div class="gtop">
+    <button class="back-btn" onclick="showScreen('home')">← 홈</button>
+    <div class="gtitle">가위바위보</div>
+    <div class="gscore">포인트 <b id="rps-pts">0</b>P</div>
+  </div>
+  <div class="pts-bar">
+    <span>현재 포인트</span>
+    <span class="pval" id="rps-pts-bar">0</span><span>P</span>
+    <span class="hint">30P 모으면 룰렛 1회!</span>
+  </div>
+  <div class="rps-arena">
+    <div class="vs-strip">
+      <div class="pbox me">
+        <div class="plabel">나</div>
+        <div class="hand" id="player-hand">🤜</div>
+        <div class="rname" id="player-rname"></div>
+      </div>
+      <div class="vs-mid">VS</div>
+      <div class="pbox">
+        <div class="plabel">컴퓨터</div>
+        <div class="hand" id="cpu-hand">🤛</div>
+        <div class="rname" id="cpu-rname"></div>
+      </div>
+    </div>
+    <div class="rps-banner"><div class="bmsg" id="rps-msg"></div></div>
+    <div class="choices">
+      <button class="cbtn" onclick="playRPS('scissors')">✌️<span class="clbl">가위</span></button>
+      <button class="cbtn" onclick="playRPS('rock')">✊<span class="clbl">바위</span></button>
+      <button class="cbtn" onclick="playRPS('paper')">✋<span class="clbl">보</span></button>
+    </div>
+    <div class="rps-stat">
+      <div class="si"><span class="sv w" id="sw">0</span>승</div>
+      <div class="si"><span class="sv d" id="sd">0</span>무</div>
+      <div class="si"><span class="sv l" id="sl">0</span>패</div>
+    </div>
+  </div>
+</div>
+
+<!-- ROULETTE -->
+<div class="screen" id="roulette">
+  <div class="gtop">
+    <button class="back-btn" onclick="showScreen('home')">← 홈</button>
+    <div class="gtitle">포인트 룰렛</div>
+    <div class="gscore">포인트 <b id="rou-pts">0</b>P</div>
+  </div>
+  <div class="rou-arena">
+    <div class="wheel-wrap">
+      <div class="wptr" id="wptr"></div>
+      <canvas id="wheelCanvas"></canvas>
+    </div>
+    <div class="rou-right">
+      <div class="pdisplay">
+        <div class="pdlbl">당첨 결과</div>
+        <div class="pdval" id="prize-text">—</div>
+      </div>
+      <button class="spin-btn" id="spin-btn" onclick="spinWheel()">SPIN!</button>
+      <div class="rou-note">
+        <div><span class="nt cost-tag">30P 소모</span></div>
+        <div>음료수 당첨 칸에 멈추면<br>🥤 <span class="nt">음료수 교환</span> 가능!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Prize Popup -->
+<div class="popoplay" id="prize-popup">
+  <div class="popcrd">
+    <div class="pop-ico" id="pp-ico">🥤</div>
+    <div class="pop-flag">축하합니다!</div>
+    <div class="pop-prize" id="pp-prize">음료수 당첨!</div>
+    <div class="pop-sub" id="pp-sub">스탭에게 이 화면을 보여주세요</div>
+    <button class="pop-ok" onclick="closePopup()">확인!</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 상태 ───────────────────────────────────────────────
+let pts = 0;           // 현재 포인트
+let rpsWin=0, rpsDraw=0, rpsLose=0;
+let rpsLocked = false;
+let isSpinning = false;
+let popupShown = false; // 팝업 중복 방지
+
+// ── 룰렛 세그먼트 ────────────────────────────────────
+// prize:true → 음료수 당첨 칸
+const SEG = [
+  {label:'꽝!',     pts:0,   color:'#e2e0d8', tcolor:'#888',   prize:false},
+  {label:'음료수!', pts:0,   color:'#ff3b5c', tcolor:'#fff',   prize:true},
+  {label:'+20P',   pts:20,  color:'#3de8c0', tcolor:'#1a1a2e',prize:false},
+  {label:'꽝!',     pts:0,   color:'#e2e0d8', tcolor:'#888',   prize:false},
+  {label:'+50P',   pts:50,  color:'#a78bfa', tcolor:'#fff',   prize:false},
+  {label:'음료수!', pts:0,   color:'#ff3b5c', tcolor:'#fff',   prize:true},
+  {label:'+10P',   pts:10,  color:'#ffb347', tcolor:'#1a1a2e',prize:false},
+  {label:'꽝!',     pts:0,   color:'#e2e0d8', tcolor:'#888',   prize:false},
+  {label:'+30P',   pts:30,  color:'#3de8c0', tcolor:'#1a1a2e',prize:false},
+  {label:'음료수!', pts:0,   color:'#ff3b5c', tcolor:'#fff',   prize:true},
+  {label:'+5P',    pts:5,   color:'#ffb347', tcolor:'#1a1a2e',prize:false},
+  {label:'꽝!',     pts:0,   color:'#e2e0d8', tcolor:'#888',   prize:false},
+];
+const NUM = SEG.length;
+const ARC = (2 * Math.PI) / NUM;
+
+// 포인터는 canvas 정상(12시, 즉 -π/2 위치)에 고정
+// 세그먼트 i 의 중심각(캔버스 기준): startAngle(i) + ARC/2
+// 그러나 drawWheel은 'angle' 오프셋을 더해서 그림
+// → spin 종료 시, 원하는 seg i 의 중심이 -π/2 에 오려면:
+//   angle + (i*ARC + ARC/2) = -π/2  (mod 2π)
+//   angle = -π/2 - i*ARC - ARC/2
+
+let currentAngle = 0;
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+
+function getWheelSize(){
+  const portrait = window.innerHeight > window.innerWidth;
+  return Math.floor(portrait
+    ? Math.min(window.innerWidth * 0.68, 230)
+    : Math.min(window.innerHeight * 0.52, 250));
+}
+
+function resizeWheel(){
+  const sz = getWheelSize();
+  canvas.width = sz; canvas.height = sz;
+  const ptr = document.getElementById('wptr');
+  const pw = Math.floor(sz * 0.044);
+  ptr.style.borderLeftWidth = pw+'px';
+  ptr.style.borderRightWidth = pw+'px';
+  ptr.style.borderTopWidth = (pw*2)+'px';
+  ptr.style.top = '-'+(pw*1.5)+'px';
+  drawWheel(currentAngle);
+}
+
+function drawWheel(angle){
+  const sz = canvas.width;
+  const CX = sz/2, CY = sz/2, R = sz/2 - 3;
+  ctx.clearRect(0,0,sz,sz);
+
+  for(let i=0;i<NUM;i++){
+    const sa = angle + i*ARC;
+    const ea = sa + ARC;
+    ctx.beginPath();
+    ctx.moveTo(CX,CY);
+    ctx.arc(CX,CY,R,sa,ea);
+    ctx.closePath();
+    ctx.fillStyle = SEG[i].color;
+    ctx.fill();
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // label
+    ctx.save();
+    ctx.translate(CX,CY);
+    ctx.rotate(sa + ARC/2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = SEG[i].tcolor;
+    const fs = Math.max(8, Math.floor(sz * 0.046));
+    ctx.font = `800 ${fs}px "Nanum Gothic",sans-serif`;
+    ctx.fillText(SEG[i].label, R - 7, fs*0.38);
+    ctx.restore();
+  }
+  // center
+  const cr = Math.floor(sz * 0.1);
+  ctx.beginPath();
+  ctx.arc(CX,CY,cr,0,Math.PI*2);
+  ctx.fillStyle = '#1a1a2e';
+  ctx.fill();
+  ctx.fillStyle = '#f5f0e8';
+  ctx.font = `800 ${Math.max(7,Math.floor(sz*0.04))}px "Nanum Gothic",sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('GO!',CX,CY);
+}
+
+window.addEventListener('resize', resizeWheel);
+resizeWheel();
+
+// ── 룰렛 스핀 (각도 계산 정밀 수정) ───────────────────
+function spinWheel(){
+  if(isSpinning) return;
+  if(pts < 30){ showToast('포인트가 30P 부족해요! 가위바위보로 먼저 모아요 👊'); return; }
+
+  isSpinning = true;
+  pts -= 30;
+  updateUI();
+
+  const btn = document.getElementById('spin-btn');
+  btn.disabled = true;
+  document.getElementById('prize-text').textContent = '두근두근...';
+
+  const targetIdx = Math.floor(Math.random() * NUM);
+  const extraTurns = 6 + Math.floor(Math.random()*4); // 6~9바퀴
+
+  // 목표: seg[targetIdx]의 중심이 포인터(-π/2)에 정렬
+  // 최종 angle = -π/2 - (targetIdx * ARC + ARC/2)
+  const targetFinalAngle = -Math.PI/2 - (targetIdx * ARC + ARC/2);
+  // 현재 angle에서 targetFinalAngle + extraTurns바퀴 만큼 회전
+  // (시계방향 = angle 증가)
+  // 도달해야 할 총 회전량:
+  let totalDelta = (targetFinalAngle - currentAngle) + extraTurns * 2 * Math.PI;
+  // 양수 방향(시계)으로 보정
+  totalDelta = ((totalDelta % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
+  totalDelta += extraTurns * 2 * Math.PI;
+
+  const duration = 4500;
+  const startTime = performance.now();
+  const startAngle = currentAngle;
+
+  function ease(t){ return 1 - Math.pow(1-t, 4); }
+
+  function frame(now){
+    const t = Math.min((now - startTime)/duration, 1);
+    const angle = startAngle + totalDelta * ease(t);
+    currentAngle = angle;
+    drawWheel(angle);
+    if(t < 1){
+      requestAnimationFrame(frame);
+    } else {
+      // 최종 각도 정규화
+      currentAngle = targetFinalAngle;
+      drawWheel(currentAngle);
+      isSpinning = false;
+      const won = SEG[targetIdx];
+      if(won.pts > 0){ pts += won.pts; }
+      updateUI();
+      document.getElementById('prize-text').textContent = won.label;
+      btn.disabled = false;
+      btn.textContent = 'SPIN! (30P)';
+      setTimeout(()=>{
+        if(won.prize){
+          showPrizePopup();
+        } else if(won.pts > 0){
+          showToast(won.label + ' 획득! 🎉');
+        } else {
+          showToast('꽝! 다시 도전해봐요 😅');
+        }
+      }, 400);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ── 가위바위보 ──────────────────────────────────────────
+const HANDS = { rock:'✊', scissors:'✌️', paper:'✋' };
+const HNAME = { rock:'바위', scissors:'가위', paper:'보' };
+const POOL  = ['rock','scissors','paper'];
+
+function playRPS(player){
+  if(rpsLocked) return;
+  rpsLocked = true;
+
+  const cpu = POOL[Math.floor(Math.random()*3)];
+  const ph = document.getElementById('player-hand');
+  const ch = document.getElementById('cpu-hand');
+  const msg = document.getElementById('rps-msg');
+
+  ph.textContent='🤜'; ch.textContent='🤛';
+  ph.classList.remove('shake'); ch.classList.remove('shake');
+  msg.classList.remove('on');
+  document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('sel'));
+  const bmap=['scissors','rock','paper'];
+  const bi = bmap.indexOf(player);
+  if(bi>=0) document.querySelectorAll('.cbtn')[bi].classList.add('sel');
+
+  setTimeout(()=>{
+    ph.classList.add('shake'); ch.classList.add('shake');
+    setTimeout(()=>{
+      ph.textContent = HANDS[player];
+      ch.textContent = HANDS[cpu];
+      document.getElementById('player-rname').textContent = HNAME[player];
+      document.getElementById('cpu-rname').textContent    = HNAME[cpu];
+
+      let result, color, gain=0;
+      if(player===cpu){
+        result='무승부! +3P'; color='var(--pop2)'; rpsDraw++; gain=3;
+      } else if(
+        (player==='rock'&&cpu==='scissors')||
+        (player==='scissors'&&cpu==='paper')||
+        (player==='paper'&&cpu==='rock')
+      ){
+        result='이겼다! +10P'; color='#0da86e'; rpsWin++; gain=10;
+      } else {
+        result='졌다... 😢'; color='var(--pop)'; rpsLose++;
+      }
+      pts += gain;
+      updateUI();
+      msg.textContent=result; msg.style.color=color; msg.classList.add('on');
+      setTimeout(()=>{ rpsLocked=false; }, 350);
+    }, 480);
+  }, 80);
+}
+
+// ── UI 업데이트 ─────────────────────────────────────────
+function updateUI(){
+  const p = pts;
+  document.getElementById('total-pts').textContent    = p;
+  document.getElementById('rps-pts').textContent      = p;
+  document.getElementById('rps-pts-bar').textContent  = p;
+  document.getElementById('rou-pts').textContent      = p;
+  document.getElementById('sw').textContent  = rpsWin;
+  document.getElementById('sd').textContent  = rpsDraw;
+  document.getElementById('sl').textContent  = rpsLose;
+  // 스핀 버튼 상태
+  const btn = document.getElementById('spin-btn');
+  if(!isSpinning){
+    btn.disabled = (pts < 30);
+    if(!btn.disabled) btn.textContent = 'SPIN! (30P)';
+    else btn.textContent = 'SPIN! (30P 필요)';
+  }
+}
+
+// ── 룰렛 진입 시 포인트 확인 ────────────────────────────
+function tryGoRoulette(){
+  showScreen('roulette');
+}
+
+// ── 팝업 / 토스트 ────────────────────────────────────────
+function showPrizePopup(){
+  if(popupShown) return;
+  popupShown = true;
+  document.getElementById('pp-ico').textContent    = '🥤';
+  document.getElementById('pp-prize').textContent  = '음료수 당첨!';
+  document.getElementById('pp-sub').textContent    = '스탭에게 이 화면을 보여주세요 😊';
+  document.getElementById('prize-popup').classList.add('on');
+  launchConfetti();
+}
+function closePopup(){
+  document.getElementById('prize-popup').classList.remove('on');
+  popupShown = false;
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+function launchConfetti(){
+  const colors=['#ff3b5c','#ffb347','#3de8c0','#a78bfa','#1a1a2e','#f5f0e8'];
+  for(let i=0;i<70;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='cfp';
+      const w=6+Math.random()*8, h=6+Math.random()*10;
+      el.style.cssText=`left:${Math.random()*100}vw;top:-12px;width:${w}px;height:${h}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;transform:rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),3500);
+    },i*25);
+  }
+}
+
+// ── 화면 전환 ────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='roulette') requestAnimationFrame(()=>{ resizeWheel(); });
+  window.scrollTo(0,0);
+  updateUI();
+}
+
+updateUI();
+</script>
+</body>
+</html>
